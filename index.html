@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StarCasualty CRM</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --slate-950: #0f172a;
+  --slate-900: #1e293b;
+  --slate-800: #2d3a4f;
+  --slate-700: #3d4f6a;
+  --slate-600: #556882;
+  --slate-500: #6b819b;
+  --slate-400: #94a3b8;
+  --slate-300: #bcc7d6;
+  --slate-200: #dde3ec;
+  --slate-100: #eef1f6;
+  --slate-50: #f6f8fb;
+  --gold-500: #c8952e;
+  --gold-400: #daa94a;
+  --gold-300: #e8c36e;
+  --gold-200: #f2dca0;
+  --gold-100: #faf1d8;
+  --gold-50: #fdf8ec;
+  --green-600: #1a8a5c;
+  --green-500: #22a66e;
+  --green-100: #dff5ea;
+  --red-600: #c53030;
+  --red-500: #e53e3e;
+  --red-100: #fde8e8;
+  --orange-500: #dd7c1a;
+  --orange-100: #fef0db;
+  --white: #ffffff;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --shadow-sm: 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md: 0 4px 16px rgba(15,23,42,0.06);
+  --shadow-lg: 0 8px 32px rgba(15,23,42,0.08);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+html { font-size: 15px; }
+body {
+  font-family: var(--font-body);
+  background: var(--slate-50);
+  color: var(--slate-900);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Sidebar ── */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 240px;
+  background: var(--slate-950);
+  color: var(--white);
+  padding: 28px 0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+.sidebar-logo {
+  padding: 0 24px 32px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 8px;
+}
+.sidebar-logo h1 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.sidebar-logo h1 span { color: var(--gold-400); }
+.sidebar-logo p {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--slate-500);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.sidebar-nav { flex: 1; padding: 8px 12px; }
+.sidebar-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  color: var(--slate-400);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 400;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+  margin-bottom: 2px;
+  cursor: pointer;
+}
+.sidebar-nav a:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+.sidebar-nav a.active {
+  color: var(--white);
+  background: rgba(200,149,46,0.12);
+  font-weight: 500;
+}
+.sidebar-nav a.active .nav-icon { color: var(--gold-400); }
+.nav-icon { font-size: 1.1rem; width: 22px; text-align: center; flex-shrink: 0; }
+.sidebar-user {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-user .avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--gold-500);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 600; color: var(--white);
+}
+.sidebar-user .user-info { font-size: 0.8rem; }
+.sidebar-user .user-info .name { font-weight: 500; color: var(--slate-200); }
+.sidebar-user .user-info .role { color: var(--slate-500); font-size: 0.72rem; }
+
+.main-content {
+  flex: 1;
+  margin-left: 240px;
+  min-height: 100vh;
+}
+
+/* ── Mobile hamburger ── */
+.mobile-header {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 56px;
+  background: var(--slate-950);
+  z-index: 99;
+  align-items: center;
+  padding: 0 16px;
+  gap: 14px;
+}
+.hamburger {
+  background: none; border: none; color: var(--white);
+  font-size: 1.4rem; cursor: pointer; padding: 4px;
+}
+.mobile-header h1 {
+  font-family: var(--font-display);
+  font-size: 1.2rem; font-weight: 400; color: var(--white);
+}
+.mobile-header h1 span { color: var(--gold-400); }
+.sidebar-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5); z-index: 99;
+}
+
+/* ── Page header ── */
+.page-header {
+  padding: 32px 40px 24px;
+  border-bottom: 1px solid var(--slate-200);
+  background: var(--white);
+}
+.page-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 400;
+  color: var(--slate-950);
+  letter-spacing: -0.01em;
+}
+.page-header p {
+  color: var(--slate-500);
+  font-size: 0.88rem;
+  margin-top: 2px;
+}
+.page-body { padding: 28px 40px 60px; }
+
+/* ── Screen visibility ── */
+.screen { display: none; }
+.screen.active { display: block; animation: fadeUp 0.35s ease; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.card-header {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--slate-100);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-header h3 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--slate-600);
+}
+.card-body { padding: 14px 22px 20px; }
+
+/* ── Dashboard grid ── */
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.dash-grid .card-full { grid-column: 1 / -1; }
+
+.dash-search {
+  grid-column: 1 / -1;
+  position: relative;
+}
+.dash-search input {
+  width: 100%;
+  padding: 14px 20px 14px 44px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s;
+  outline: none;
+}
+.dash-search input:focus { border-color: var(--gold-400); }
+.dash-search .search-icon {
+  position: absolute;
+  left: 16px; top: 50%; transform: translateY(-50%);
+  color: var(--slate-400); font-size: 1.05rem;
+}
+
+/* ── Lists ── */
+.visit-list { list-style: none; }
+.visit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--slate-100);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.visit-item:last-child { border-bottom: none; }
+.visit-date-badge {
+  flex-shrink: 0;
+  width: 44px; height: 44px;
+  background: var(--gold-50);
+  border: 1px solid var(--gold-200);
+  border-radius: var(--radius-sm);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  line-height: 1;
+}
+.visit-date-badge .month {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold-500);
+  font-weight: 600;
+}
+.visit-date-badge .day {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--slate-900);
+}
+.visit-info .agency-name {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--slate-900);
+}
+.visit-info .contact {
+  font-size: 0.78rem;
+  color: var(--slate-500);
+}
+
+/* ── Action items ── */
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--slate-100);
+}
+.action-item:last-child { border-bottom: none; }
+.priority-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.priority-dot.high { background: var(--red-500); }
+.priority-dot.medium { background: var(--orange-500); }
+.priority-dot.low { background: var(--green-500); }
+.action-item .action-text {
+  flex: 1;
+  font-size: 0.86rem;
+  color: var(--slate-800);
+}
+.action-item .action-due {
+  font-size: 0.75rem;
+  color: var(--slate-500);
+  white-space: nowrap;
+}
+.action-item .action-due.overdue { color: var(--red-600); font-weight: 500; }
+
+/* ── Recent notes ── */
+.note-card {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--slate-100);
+}
+.note-card:last-child { border-bottom: none; }
+.note-card .note-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 4px;
+}
+.note-card .note-agency { font-weight: 600; font-size: 0.86rem; color: var(--slate-900); }
+.note-card .note-date { font-size: 0.75rem; color: var(--slate-400); }
+.note-card .note-excerpt {
+  font-size: 0.82rem; color: var(--slate-600);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.note-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.tag {
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tag-system { background: #e8f0fe; color: #2a5db0; }
+.tag-underwriting { background: #f0e8fe; color: #6b2fa0; }
+.tag-claims { background: #fde8e8; color: #c53030; }
+.tag-urgent { background: var(--red-100); color: var(--red-600); font-weight: 700; }
+.tag-training { background: var(--orange-100); color: var(--orange-500); }
+
+/* ── Agency Profile ── */
+.profile-top {
+  display: flex; gap: 28px; align-items: flex-start;
+  margin-bottom: 28px;
+}
+.profile-info-card {
+  flex: 1;
+}
+.profile-info-card .agency-big-name {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--slate-950);
+  margin-bottom: 4px;
+}
+.profile-info-card .agency-location {
+  color: var(--slate-500);
+  font-size: 0.88rem;
+  margin-bottom: 16px;
+}
+.profile-contacts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.contact-card {
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+.contact-card .contact-name { font-weight: 600; font-size: 0.88rem; }
+.contact-card .contact-role { font-size: 0.78rem; color: var(--slate-500); }
+.contact-card .contact-detail {
+  font-size: 0.8rem; color: var(--slate-600); margin-top: 6px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn-primary {
+  background: var(--slate-950);
+  color: var(--white);
+}
+.btn-primary:hover { background: var(--slate-800); }
+.btn-secondary {
+  background: var(--white);
+  color: var(--slate-700);
+  border: 1px solid var(--slate-300);
+}
+.btn-secondary:hover { border-color: var(--slate-400); }
+.btn-gold {
+  background: var(--gold-500);
+  color: var(--white);
+}
+.btn-gold:hover { background: var(--gold-400); }
+.btn-ghost {
+  background: transparent;
+  color: var(--slate-600);
+}
+.btn-ghost:hover { background: var(--slate-100); }
+.btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+
+/* ── Table ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.data-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slate-500);
+  font-weight: 600;
+  border-bottom: 2px solid var(--slate-200);
+}
+.data-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--slate-100);
+  color: var(--slate-700);
+}
+.data-table tr { cursor: pointer; transition: background 0.15s; }
+.data-table tbody tr:hover { background: var(--slate-50); }
+
+/* ── Visit Notes Form ── */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.form-grid .full-width { grid-column: 1 / -1; }
+
+.form-group { margin-bottom: 18px; }
+.form-group label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--slate-600);
+  margin-bottom: 6px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  background: var(--white);
+  color: var(--slate-900);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--gold-400);
+}
+.form-group textarea { resize: vertical; min-height: 80px; }
+
+.feedback-section {
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+.feedback-section h4 {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--slate-800);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.feedback-section h4 .section-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+
+.premium-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 10px;
+}
+.premium-box {
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--slate-200);
+  background: var(--white);
+  text-align: center;
+}
+.premium-box.star-lower {
+  border-color: var(--green-500);
+  background: var(--green-100);
+}
+.premium-box .premium-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slate-500);
+  font-weight: 600;
+}
+.premium-box .premium-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--slate-900);
+  margin-top: 4px;
+}
+.premium-box.star-lower .premium-value { color: var(--green-600); }
+.premium-savings {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--green-600);
+  font-weight: 600;
+}
+
+.followup-row {
+  display: grid;
+  grid-template-columns: 1fr 140px 120px 40px;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+.followup-row input, .followup-row select {
+  padding: 9px 12px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  outline: none;
+}
+.followup-row input:focus, .followup-row select:focus { border-color: var(--gold-400); }
+
+.tags-row {
+  display: flex; flex-wrap: wrap; gap: 10px;
+}
+.tag-checkbox {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.84rem; color: var(--slate-700);
+  cursor: pointer;
+}
+.tag-checkbox input[type="checkbox"] {
+  width: 16px; height: 16px;
+  accent-color: var(--gold-500);
+}
+
+.form-actions {
+  display: flex; gap: 10px; margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--slate-200);
+}
+
+/* ── Auto-save indicator ── */
+.autosave-indicator {
+  display: none;
+  position: fixed;
+  bottom: 20px; right: 20px;
+  background: var(--slate-900);
+  color: var(--slate-300);
+  padding: 8px 16px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  z-index: 50;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Reports ── */
+.report-filters {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.report-filters input,
+.report-filters select {
+  padding: 8px 14px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  background: var(--white);
+  outline: none;
+}
+.report-filters input:focus,
+.report-filters select:focus { border-color: var(--gold-400); }
+
+.report-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.chart-container {
+  position: relative;
+  height: 260px;
+}
+
+.stat-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--slate-100);
+}
+.stat-card:last-child { border-bottom: none; }
+.stat-rank {
+  width: 28px; height: 28px;
+  background: var(--slate-100);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700; color: var(--slate-600);
+}
+.stat-card .stat-label { flex: 1; font-size: 0.86rem; color: var(--slate-800); }
+.stat-card .stat-value { font-size: 0.86rem; font-weight: 600; color: var(--slate-600); }
+
+.overdue-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  background: var(--red-100);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  font-size: 0.84rem;
+}
+.overdue-item .overdue-icon { color: var(--red-500); font-size: 1rem; }
+.overdue-item .overdue-text { flex: 1; color: var(--slate-800); }
+.overdue-item .overdue-date { color: var(--red-600); font-size: 0.78rem; font-weight: 500; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--slate-950);
+  color: var(--white);
+  padding: 12px 24px;
+  border-radius: var(--radius);
+  font-size: 0.86rem;
+  font-weight: 500;
+  z-index: 200;
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.22,1,0.36,1);
+  pointer-events: none;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── Swipe hint (mobile) ── */
+.swipe-hint {
+  display: none;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--slate-400);
+  padding: 4px 0 10px;
+  font-style: italic;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .dash-grid { grid-template-columns: 1fr; }
+  .report-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .profile-contacts { grid-template-columns: 1fr; }
+  .premium-compare { grid-template-columns: 1fr; }
+  .followup-row { grid-template-columns: 1fr 1fr; }
+  .profile-top { flex-direction: column; }
+}
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.show { display: block; }
+  .mobile-header { display: flex; }
+  .main-content { margin-left: 0; padding-top: 56px; }
+  .page-header { padding: 20px 20px 16px; }
+  .page-header h2 { font-size: 1.5rem; }
+  .page-body { padding: 16px 20px 80px; }
+  .form-actions { flex-direction: column; }
+  .form-actions .btn { justify-content: center; }
+  .followup-row {
+    grid-template-columns: 1fr;
+  }
+  .report-filters { flex-direction: column; align-items: stretch; }
+  .swipe-hint { display: block; }
+  .action-item {
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-x;
+  }
+}
+
+@media (max-width: 480px) {
+  html { font-size: 14px; }
+  .dash-search input { padding: 12px 16px 12px 40px; }
+}
+
+/* ── Clickable agency links ── */
+.agency-link {
+  cursor: pointer;
+  color: var(--slate-900);
+  transition: color 0.15s;
+}
+.agency-link:hover { color: var(--gold-500); }
+
+/* ── Back button ── */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--slate-500);
+  cursor: pointer;
+  margin-bottom: 18px;
+  transition: color 0.15s;
+}
+.back-link:hover { color: var(--slate-900); }
+
+/* ── Remove btn ── */
+.btn-remove {
+  background: none; border: none;
+  color: var(--slate-400);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-remove:hover { color: var(--red-500); background: var(--red-100); }
+
+/* ── Stats bar ── */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-tile {
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-tile .stat-tile-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slate-500);
+  font-weight: 600;
+}
+.stat-tile .stat-tile-value {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--slate-950);
+  line-height: 1.2;
+  margin-top: 2px;
+}
+@media (max-width: 768px) {
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .stats-bar { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h1><span>Star</span>Casualty</h1>
+      <p>Agency CRM</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="active" data-screen="dashboard" onclick="showScreen('dashboard')">
+        <span class="nav-icon">&#9670;</span> Dashboard
+      </a>
+      <a data-screen="agencies" onclick="showScreen('agencies')">
+        <span class="nav-icon">&#9733;</span> Agencies
+      </a>
+      <a data-screen="visit-form" onclick="showScreen('visit-form')">
+        <span class="nav-icon">&#9998;</span> New Visit
+      </a>
+      <a data-screen="reports" onclick="showScreen('reports')">
+        <span class="nav-icon">&#9632;</span> Reports
+      </a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="avatar">AK</div>
+      <div class="user-info">
+        <div class="name">Alex Kim</div>
+        <div class="role">Marketing Rep</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile header -->
+  <div class="mobile-header" id="mobileHeader">
+    <button class="hamburger" onclick="toggleSidebar()">&#9776;</button>
+    <h1><span>Star</span>Casualty</h1>
+  </div>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- ════════ DASHBOARD ════════ -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="page-header">
+        <h2>Dashboard</h2>
+        <p>Thursday, March 26, 2026</p>
+      </div>
+      <div class="page-body">
+        <div class="stats-bar">
+          <div class="stat-tile">
+            <div class="stat-tile-label">Total Agencies</div>
+            <div class="stat-tile-value">142</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">Visits This Month</div>
+            <div class="stat-tile-value">28</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">Pending Follow-ups</div>
+            <div class="stat-tile-value">14</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">Overdue Actions</div>
+            <div class="stat-tile-value">3</div>
+          </div>
+        </div>
+
+        <div class="dash-search">
+          <span class="search-icon">&#9906;</span>
+          <input type="text" placeholder="Search agencies by name, location, or tag..." id="agencySearch" oninput="filterSearch()">
+        </div>
+
+        <div class="dash-grid" style="margin-top: 20px;">
+          <!-- Upcoming Visits -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Upcoming Visits</h3>
+              <span style="font-size:0.75rem; color:var(--slate-400)">Next 7 days</span>
+            </div>
+            <div class="card-body">
+              <ul class="visit-list">
+                <li class="visit-item" onclick="showAgency('westfield')">
+                  <div class="visit-date-badge"><span class="month">Mar</span><span class="day">27</span></div>
+                  <div class="visit-info">
+                    <div class="agency-name">Westfield Insurance Group</div>
+                    <div class="contact">with Sarah Martinez &middot; Columbus, OH</div>
+                  </div>
+                </li>
+                <li class="visit-item" onclick="showAgency('liberty')">
+                  <div class="visit-date-badge"><span class="month">Mar</span><span class="day">28</span></div>
+                  <div class="visit-info">
+                    <div class="agency-name">Liberty Agency Partners</div>
+                    <div class="contact">with Tom Chen &middot; Detroit, MI</div>
+                  </div>
+                </li>
+                <li class="visit-item" onclick="showAgency('midwest')">
+                  <div class="visit-date-badge"><span class="month">Mar</span><span class="day">31</span></div>
+                  <div class="visit-info">
+                    <div class="agency-name">Midwest Coverage Associates</div>
+                    <div class="contact">with Dana Reeves &middot; Indianapolis, IN</div>
+                  </div>
+                </li>
+                <li class="visit-item">
+                  <div class="visit-date-badge"><span class="month">Apr</span><span class="day">02</span></div>
+                  <div class="visit-info">
+                    <div class="agency-name">Buckeye Risk Advisors</div>
+                    <div class="contact">with Mike Patel &middot; Cincinnati, OH</div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Pending Actions -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Pending Actions</h3>
+              <span style="font-size:0.75rem; color:var(--slate-400)">Due this week</span>
+            </div>
+            <div class="card-body">
+              <div class="action-item">
+                <span class="priority-dot high"></span>
+                <span class="action-text">Send revised quote to Westfield Insurance</span>
+                <span class="action-due overdue">Overdue &middot; Mar 24</span>
+              </div>
+              <div class="action-item">
+                <span class="priority-dot high"></span>
+                <span class="action-text">Escalate claims issue for Lakeshore Agency</span>
+                <span class="action-due overdue">Overdue &middot; Mar 25</span>
+              </div>
+              <div class="action-item">
+                <span class="priority-dot medium"></span>
+                <span class="action-text">Schedule portal training for Liberty Agency</span>
+                <span class="action-due">Due Mar 28</span>
+              </div>
+              <div class="action-item">
+                <span class="priority-dot medium"></span>
+                <span class="action-text">Follow up on underwriting turnaround &mdash; Buckeye</span>
+                <span class="action-due">Due Mar 30</span>
+              </div>
+              <div class="action-item">
+                <span class="priority-dot low"></span>
+                <span class="action-text">Email marketing materials to Midwest Coverage</span>
+                <span class="action-due">Due Apr 01</span>
+              </div>
+              <div class="swipe-hint">Swipe left to mark complete</div>
+            </div>
+          </div>
+
+          <!-- Recent Notes -->
+          <div class="card card-full">
+            <div class="card-header">
+              <h3>Recent Visit Notes</h3>
+              <button class="btn btn-sm btn-secondary" onclick="showScreen('visit-form')">+ New Visit</button>
+            </div>
+            <div class="card-body">
+              <div class="note-card" onclick="showAgency('westfield')">
+                <div class="note-header">
+                  <span class="note-agency agency-link">Westfield Insurance Group</span>
+                  <span class="note-date">Mar 20, 2026</span>
+                </div>
+                <div class="note-excerpt">Agency expressed concerns about portal login issues. Underwriting turnaround for commercial auto has been slow. Requested follow-up from claims team regarding open file #4421.</div>
+                <div class="note-tags">
+                  <span class="tag tag-system">System</span>
+                  <span class="tag tag-underwriting">Underwriting</span>
+                  <span class="tag tag-claims">Claims</span>
+                </div>
+              </div>
+              <div class="note-card" onclick="showAgency('liberty')">
+                <div class="note-header">
+                  <span class="note-agency agency-link">Liberty Agency Partners</span>
+                  <span class="note-date">Mar 18, 2026</span>
+                </div>
+                <div class="note-excerpt">Positive feedback on new quoting tool. Tom mentioned they're looking for training on the updated portal features. Premium comparison shows Star is competitive on personal auto.</div>
+                <div class="note-tags">
+                  <span class="tag tag-system">System</span>
+                  <span class="tag tag-training">Training</span>
+                </div>
+              </div>
+              <div class="note-card" onclick="showAgency('midwest')">
+                <div class="note-header">
+                  <span class="note-agency agency-link">Midwest Coverage Associates</span>
+                  <span class="note-date">Mar 14, 2026</span>
+                </div>
+                <div class="note-excerpt">Dana raised concerns about claims processing times for multi-vehicle policies. Suggested a dedicated claims contact for their larger accounts.</div>
+                <div class="note-tags">
+                  <span class="tag tag-claims">Claims</span>
+                  <span class="tag tag-urgent">Urgent</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ AGENCY PROFILE ════════ -->
+    <div class="screen" id="screen-agencies">
+      <div class="page-header">
+        <h2 id="agencyPageTitle">Westfield Insurance Group</h2>
+        <p id="agencyPageSubtitle">Agency Profile</p>
+      </div>
+      <div class="page-body">
+        <div class="back-link" onclick="showScreen('dashboard')">&#8592; Back to Dashboard</div>
+
+        <div class="profile-top">
+          <div class="profile-info-card card" style="flex:1; padding: 24px;">
+            <div class="agency-big-name" id="agencyName">Westfield Insurance Group</div>
+            <div class="agency-location" id="agencyLocation">&#9679; Columbus, OH 43215</div>
+            <div class="profile-contacts" id="agencyContacts">
+              <div class="contact-card">
+                <div class="contact-name">Sarah Martinez</div>
+                <div class="contact-role">Agency Principal</div>
+                <div class="contact-detail">&#9743; (614) 555-0192<br>&#9993; sarah@westfieldins.com</div>
+              </div>
+              <div class="contact-card">
+                <div class="contact-name">James Ortiz</div>
+                <div class="contact-role">Account Manager</div>
+                <div class="contact-detail">&#9743; (614) 555-0194<br>&#9993; james@westfieldins.com</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Visit History</h3>
+            <button class="btn btn-sm btn-gold" onclick="openVisitForm('Westfield Insurance Group')">+ Add Visit</button>
+          </div>
+          <div class="card-body" style="overflow-x: auto;">
+            <table class="data-table" id="visitHistoryTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Contact</th>
+                  <th>Feedback Summary</th>
+                  <th>Follow-up Actions</th>
+                  <th>Tags</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Mar 20, 2026</td>
+                  <td>Sarah Martinez</td>
+                  <td>Portal login issues, slow UW turnaround, open claims file #4421</td>
+                  <td>Send revised quote &middot; Escalate claims file</td>
+                  <td><span class="tag tag-system">System</span> <span class="tag tag-underwriting">UW</span> <span class="tag tag-claims">Claims</span></td>
+                </tr>
+                <tr>
+                  <td>Feb 28, 2026</td>
+                  <td>James Ortiz</td>
+                  <td>Discussed commercial auto appetite. Star premium competitive on 3 out of 5 submissions.</td>
+                  <td>Prepare comparison report</td>
+                  <td><span class="tag tag-underwriting">UW</span></td>
+                </tr>
+                <tr>
+                  <td>Feb 10, 2026</td>
+                  <td>Sarah Martinez</td>
+                  <td>Quarterly check-in. Overall satisfied. Minor portal feedback — slow page loads.</td>
+                  <td>Report portal issue to IT</td>
+                  <td><span class="tag tag-system">System</span></td>
+                </tr>
+                <tr>
+                  <td>Jan 15, 2026</td>
+                  <td>Sarah Martinez</td>
+                  <td>New year planning meeting. Discussed growth targets and marketing co-op funds.</td>
+                  <td>Send co-op program details</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ VISIT NOTES FORM ════════ -->
+    <div class="screen" id="screen-visit-form">
+      <div class="page-header">
+        <h2>Visit Notes</h2>
+        <p>Capture agency visit feedback</p>
+      </div>
+      <div class="page-body">
+        <div class="back-link" onclick="showScreen('dashboard')">&#8592; Back to Dashboard</div>
+
+        <div class="card" style="padding: 28px;">
+          <div class="form-grid">
+            <!-- Header -->
+            <div class="form-group">
+              <label>Agency Name</label>
+              <select id="visitAgency">
+                <option>Westfield Insurance Group</option>
+                <option>Liberty Agency Partners</option>
+                <option>Midwest Coverage Associates</option>
+                <option>Buckeye Risk Advisors</option>
+                <option>Lakeshore Agency</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Visit Date</label>
+              <input type="date" id="visitDate" value="2026-03-26">
+            </div>
+            <div class="form-group">
+              <label>Contact Person</label>
+              <select id="visitContact">
+                <option>Sarah Martinez</option>
+                <option>James Ortiz</option>
+                <option>Tom Chen</option>
+                <option>Dana Reeves</option>
+                <option value="">— Enter manually —</option>
+              </select>
+            </div>
+            <div></div>
+
+            <!-- Feedback Sections -->
+            <div class="full-width">
+              <div class="feedback-section">
+                <h4><span class="section-dot" style="background:#2a5db0"></span> System / Portal Feedback</h4>
+                <textarea placeholder="Notes about system or portal issues, usability, feature requests..." oninput="triggerAutoSave()"></textarea>
+              </div>
+              <div class="feedback-section">
+                <h4><span class="section-dot" style="background:#6b2fa0"></span> Underwriting Feedback</h4>
+                <textarea placeholder="Notes about underwriting turnaround, appetite, guidelines..." oninput="triggerAutoSave()"></textarea>
+              </div>
+              <div class="feedback-section">
+                <h4><span class="section-dot" style="background:#c53030"></span> Claims Feedback</h4>
+                <textarea placeholder="Notes about claims processing, communication, open files..." oninput="triggerAutoSave()"></textarea>
+              </div>
+              <div class="feedback-section">
+                <h4><span class="section-dot" style="background:var(--slate-500)"></span> Other Feedback / Requests</h4>
+                <textarea placeholder="Any additional feedback, requests, or general notes..." oninput="triggerAutoSave()"></textarea>
+              </div>
+            </div>
+
+            <!-- Premium Comparison -->
+            <div class="full-width">
+              <div class="card" style="padding: 20px 22px;">
+                <h4 style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--slate-600); font-weight:600; margin-bottom:14px;">Premium Comparison (Optional)</h4>
+                <div class="premium-compare">
+                  <div class="premium-box" id="premCurrent">
+                    <div class="premium-label">Current Carrier Premium</div>
+                    <div style="margin-top:8px;">
+                      <input type="text" placeholder="$0.00" id="inputPremCurrent" oninput="comparePremiums()" style="text-align:center; font-size:1.1rem; font-weight:600; border:1px solid var(--slate-200); border-radius:var(--radius-sm); padding:8px; width:140px; font-family:var(--font-body); outline:none;">
+                    </div>
+                  </div>
+                  <div class="premium-box" id="premStar">
+                    <div class="premium-label">Star Quoted Premium</div>
+                    <div style="margin-top:8px;">
+                      <input type="text" placeholder="$0.00" id="inputPremStar" oninput="comparePremiums()" style="text-align:center; font-size:1.1rem; font-weight:600; border:1px solid var(--slate-200); border-radius:var(--radius-sm); padding:8px; width:140px; font-family:var(--font-body); outline:none;">
+                    </div>
+                  </div>
+                </div>
+                <div class="premium-savings" id="premSavings" style="display:none;"></div>
+              </div>
+            </div>
+
+            <!-- Follow-up Actions -->
+            <div class="full-width">
+              <div class="card" style="padding: 20px 22px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                  <h4 style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--slate-600); font-weight:600;">Follow-up Actions</h4>
+                  <button class="btn btn-sm btn-secondary" onclick="addFollowup()">+ Add Action</button>
+                </div>
+                <div id="followupContainer">
+                  <div class="followup-row">
+                    <input type="text" placeholder="Action description">
+                    <input type="date" value="2026-04-02">
+                    <select>
+                      <option>Medium</option>
+                      <option>High</option>
+                      <option>Low</option>
+                    </select>
+                    <button class="btn-remove" onclick="this.parentElement.remove()">&#10005;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tags -->
+            <div class="full-width">
+              <label style="font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--slate-600); display:block; margin-bottom:10px;">Tags</label>
+              <div class="tags-row">
+                <label class="tag-checkbox"><input type="checkbox"> System</label>
+                <label class="tag-checkbox"><input type="checkbox"> Underwriting</label>
+                <label class="tag-checkbox"><input type="checkbox"> Claims</label>
+                <label class="tag-checkbox"><input type="checkbox"> Training Needed</label>
+                <label class="tag-checkbox"><input type="checkbox"> Urgent</label>
+                <label class="tag-checkbox"><input type="checkbox"> Other</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-gold" onclick="showToast('Visit saved successfully')">Save Visit</button>
+            <button class="btn btn-secondary" onclick="showToast('Visit saved — form ready for next entry')">Save & Add Another</button>
+            <button class="btn btn-ghost" onclick="showScreen('dashboard')">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ REPORTS ════════ -->
+    <div class="screen" id="screen-reports">
+      <div class="page-header">
+        <h2>Reports & Analytics</h2>
+        <p>Agency feedback trends and follow-up tracking</p>
+      </div>
+      <div class="page-body">
+        <div class="report-filters">
+          <input type="date" value="2026-01-01">
+          <span style="color:var(--slate-400); font-size:0.84rem;">to</span>
+          <input type="date" value="2026-03-26">
+          <select>
+            <option value="">All Categories</option>
+            <option>System / Portal</option>
+            <option>Underwriting</option>
+            <option>Claims</option>
+            <option>Other</option>
+          </select>
+          <select>
+            <option value="">All Agencies</option>
+            <option>Westfield Insurance Group</option>
+            <option>Liberty Agency Partners</option>
+            <option>Midwest Coverage Associates</option>
+            <option>Buckeye Risk Advisors</option>
+          </select>
+          <button class="btn btn-sm btn-primary">Apply Filters</button>
+        </div>
+
+        <div class="report-grid">
+          <!-- Bar Chart -->
+          <div class="card">
+            <div class="card-header"><h3>Feedback by Category</h3></div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="feedbackChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Line Chart -->
+          <div class="card">
+            <div class="card-header"><h3>Follow-up Completion Trend</h3></div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="followupChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Most Common Issues -->
+          <div class="card">
+            <div class="card-header"><h3>Most Common Issues</h3></div>
+            <div class="card-body">
+              <div class="stat-card">
+                <span class="stat-rank">1</span>
+                <span class="stat-label">Portal login / access issues</span>
+                <span class="stat-value">18 mentions</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-rank">2</span>
+                <span class="stat-label">Underwriting turnaround delays</span>
+                <span class="stat-value">14 mentions</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-rank">3</span>
+                <span class="stat-label">Claims communication gaps</span>
+                <span class="stat-value">11 mentions</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-rank">4</span>
+                <span class="stat-label">Quote tool errors</span>
+                <span class="stat-value">8 mentions</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-rank">5</span>
+                <span class="stat-label">Training requests (new features)</span>
+                <span class="stat-value">7 mentions</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agencies with Most Feedback -->
+          <div class="card">
+            <div class="card-header"><h3>Top Agencies by Feedback Volume</h3></div>
+            <div class="card-body">
+              <div class="stat-card">
+                <span class="stat-rank">1</span>
+                <span class="stat-label agency-link" onclick="showAgency('westfield')">Westfield Insurance Group</span>
+                <span class="stat-value">24 notes</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-rank">2</span>
+                <span class="stat-label agency-link" onclick="showAgency('midwest')">Midwest Coverage Associates</span>
+                <span class="stat-value">19 notes</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-rank">3</span>
+                <span class="stat-label agency-link" onclick="showAgency('liberty')">Liberty Agency Partners</span>
+                <span class="stat-value">16 notes</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-rank">4</span>
+                <span class="stat-label">Buckeye Risk Advisors</span>
+                <span class="stat-value">12 notes</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-rank">5</span>
+                <span class="stat-label">Lakeshore Agency</span>
+                <span class="stat-value">10 notes</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Urgent / Overdue -->
+          <div class="card card-full" style="grid-column: 1 / -1;">
+            <div class="card-header"><h3>Urgent & Overdue Actions</h3></div>
+            <div class="card-body">
+              <div class="overdue-item">
+                <span class="overdue-icon">&#9888;</span>
+                <span class="overdue-text"><strong>Westfield Insurance</strong> — Send revised commercial auto quote</span>
+                <span class="overdue-date">Overdue by 2 days</span>
+              </div>
+              <div class="overdue-item">
+                <span class="overdue-icon">&#9888;</span>
+                <span class="overdue-text"><strong>Lakeshore Agency</strong> — Escalate claims file #3287 to regional manager</span>
+                <span class="overdue-date">Overdue by 1 day</span>
+              </div>
+              <div class="overdue-item" style="background: var(--orange-100);">
+                <span class="overdue-icon" style="color:var(--orange-500)">&#9679;</span>
+                <span class="overdue-text"><strong>Liberty Agency</strong> — Schedule portal training session</span>
+                <span class="overdue-date" style="color:var(--orange-500)">Due in 2 days</span>
+              </div>
+              <div class="overdue-item" style="background: var(--orange-100);">
+                <span class="overdue-icon" style="color:var(--orange-500)">&#9679;</span>
+                <span class="overdue-text"><strong>Buckeye Risk</strong> — Follow up on underwriting turnaround time</span>
+                <span class="overdue-date" style="color:var(--orange-500)">Due in 4 days</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Auto-save indicator -->
+<div class="autosave-indicator" id="autosave">&#10003; Auto-saved</div>
+
+<script>
+// ── Agency mock data ──
+const agencies = {
+  westfield: {
+    name: 'Westfield Insurance Group',
+    location: 'Columbus, OH 43215',
+    contacts: [
+      { name: 'Sarah Martinez', role: 'Agency Principal', phone: '(614) 555-0192', email: 'sarah@westfieldins.com' },
+      { name: 'James Ortiz', role: 'Account Manager', phone: '(614) 555-0194', email: 'james@westfieldins.com' }
+    ],
+    visits: [
+      { date: 'Mar 20, 2026', contact: 'Sarah Martinez', summary: 'Portal login issues, slow UW turnaround, open claims file #4421', actions: 'Send revised quote · Escalate claims file', tags: ['System', 'UW', 'Claims'] },
+      { date: 'Feb 28, 2026', contact: 'James Ortiz', summary: 'Discussed commercial auto appetite. Star premium competitive on 3/5 submissions.', actions: 'Prepare comparison report', tags: ['UW'] },
+      { date: 'Feb 10, 2026', contact: 'Sarah Martinez', summary: 'Quarterly check-in. Minor portal feedback — slow page loads.', actions: 'Report portal issue to IT', tags: ['System'] },
+      { date: 'Jan 15, 2026', contact: 'Sarah Martinez', summary: 'New year planning meeting. Growth targets and marketing co-op funds.', actions: 'Send co-op program details', tags: [] }
+    ]
+  },
+  liberty: {
+    name: 'Liberty Agency Partners',
+    location: 'Detroit, MI 48201',
+    contacts: [
+      { name: 'Tom Chen', role: 'Managing Partner', phone: '(313) 555-0287', email: 'tom@libertyagency.com' },
+      { name: 'Lisa Park', role: 'Operations Manager', phone: '(313) 555-0289', email: 'lisa@libertyagency.com' }
+    ],
+    visits: [
+      { date: 'Mar 18, 2026', contact: 'Tom Chen', summary: 'Positive feedback on quoting tool. Requesting portal training. Star competitive on personal auto.', actions: 'Schedule training session', tags: ['System', 'Training'] },
+      { date: 'Feb 14, 2026', contact: 'Tom Chen', summary: 'Reviewed loss ratios. Discussed appetite for rideshare endorsements.', actions: 'Share rideshare guidelines', tags: ['UW'] },
+      { date: 'Jan 22, 2026', contact: 'Lisa Park', summary: 'Claims handling review — good overall satisfaction.', actions: 'None', tags: ['Claims'] }
+    ]
+  },
+  midwest: {
+    name: 'Midwest Coverage Associates',
+    location: 'Indianapolis, IN 46204',
+    contacts: [
+      { name: 'Dana Reeves', role: 'Agency Owner', phone: '(317) 555-0341', email: 'dana@midwestcov.com' },
+      { name: 'Ryan Brooks', role: 'Producer', phone: '(317) 555-0343', email: 'ryan@midwestcov.com' }
+    ],
+    visits: [
+      { date: 'Mar 14, 2026', contact: 'Dana Reeves', summary: 'Claims processing times for multi-vehicle policies. Wants dedicated claims contact.', actions: 'Assign dedicated claims rep', tags: ['Claims', 'Urgent'] },
+      { date: 'Feb 20, 2026', contact: 'Ryan Brooks', summary: 'New business submission process feedback. Quoting tool working well.', actions: 'None', tags: ['System'] },
+      { date: 'Jan 30, 2026', contact: 'Dana Reeves', summary: 'General check-in. Discussed Q1 production goals.', actions: 'Send production report template', tags: [] }
+    ]
+  }
+};
+
+// ── Navigation ──
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screenId).classList.add('active');
+  document.querySelectorAll('.sidebar-nav a').forEach(a => {
+    a.classList.toggle('active', a.dataset.screen === screenId);
+  });
+  // Close mobile sidebar
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+  // Init charts if reports
+  if (screenId === 'reports') initCharts();
+  window.scrollTo(0, 0);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+// ── Agency Profile ──
+function showAgency(key) {
+  const a = agencies[key];
+  if (!a) return;
+  document.getElementById('agencyPageTitle').textContent = a.name;
+  document.getElementById('agencyName').textContent = a.name;
+  document.getElementById('agencyLocation').innerHTML = '&#9679; ' + a.location;
+
+  const contactsHTML = a.contacts.map(c => `
+    <div class="contact-card">
+      <div class="contact-name">${c.name}</div>
+      <div class="contact-role">${c.role}</div>
+      <div class="contact-detail">&#9743; ${c.phone}<br>&#9993; ${c.email}</div>
+    </div>
+  `).join('');
+  document.getElementById('agencyContacts').innerHTML = contactsHTML;
+
+  const tagClass = { System: 'tag-system', UW: 'tag-underwriting', Claims: 'tag-claims', Urgent: 'tag-urgent', Training: 'tag-training' };
+  const rowsHTML = a.visits.map(v => `
+    <tr>
+      <td>${v.date}</td>
+      <td>${v.contact}</td>
+      <td>${v.summary}</td>
+      <td>${v.actions}</td>
+      <td>${v.tags.map(t => `<span class="tag ${tagClass[t] || ''}">${t}</span>`).join(' ')}</td>
+    </tr>
+  `).join('');
+  document.getElementById('visitHistoryTable').querySelector('tbody').innerHTML = rowsHTML;
+
+  showScreen('agencies');
+}
+
+// ── Visit Form helpers ──
+function openVisitForm(agencyName) {
+  showScreen('visit-form');
+  const sel = document.getElementById('visitAgency');
+  for (let opt of sel.options) {
+    if (opt.text === agencyName) { sel.value = opt.value; break; }
+  }
+}
+
+function addFollowup() {
+  const container = document.getElementById('followupContainer');
+  const row = document.createElement('div');
+  row.className = 'followup-row';
+  row.innerHTML = `
+    <input type="text" placeholder="Action description">
+    <input type="date" value="2026-04-02">
+    <select><option>Medium</option><option>High</option><option>Low</option></select>
+    <button class="btn-remove" onclick="this.parentElement.remove()">&#10005;</button>
+  `;
+  container.appendChild(row);
+}
+
+function comparePremiums() {
+  const current = parseFloat(document.getElementById('inputPremCurrent').value.replace(/[^0-9.]/g, ''));
+  const star = parseFloat(document.getElementById('inputPremStar').value.replace(/[^0-9.]/g, ''));
+  const savingsEl = document.getElementById('premSavings');
+  const starBox = document.getElementById('premStar');
+
+  if (!isNaN(current) && !isNaN(star) && current > 0 && star > 0) {
+    if (star < current) {
+      starBox.classList.add('star-lower');
+      const pct = ((current - star) / current * 100).toFixed(1);
+      savingsEl.textContent = `Star saves ${pct}% ($${(current - star).toFixed(2)} less)`;
+      savingsEl.style.display = 'block';
+    } else {
+      starBox.classList.remove('star-lower');
+      savingsEl.style.display = 'none';
+    }
+  } else {
+    starBox.classList.remove('star-lower');
+    savingsEl.style.display = 'none';
+  }
+  triggerAutoSave();
+}
+
+// ── Auto-save ──
+let autoSaveTimer;
+function triggerAutoSave() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    const el = document.getElementById('autosave');
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 2000);
+  }, 1500);
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── Search ──
+function filterSearch() {
+  const q = document.getElementById('agencySearch').value.toLowerCase();
+  // Simple demo — highlight matching upcoming visits
+  document.querySelectorAll('#screen-dashboard .visit-item').forEach(item => {
+    const text = item.textContent.toLowerCase();
+    item.style.opacity = (!q || text.includes(q)) ? '1' : '0.3';
+  });
+  document.querySelectorAll('#screen-dashboard .note-card').forEach(item => {
+    const text = item.textContent.toLowerCase();
+    item.style.opacity = (!q || text.includes(q)) ? '1' : '0.3';
+  });
+}
+
+// ── Charts ──
+let chartsInitialized = false;
+function initCharts() {
+  if (chartsInitialized) return;
+  chartsInitialized = true;
+
+  const baseFont = { family: "'DM Sans', sans-serif", size: 12, weight: 400 };
+  Chart.defaults.font = baseFont;
+  Chart.defaults.color = '#556882';
+
+  // Bar chart
+  new Chart(document.getElementById('feedbackChart'), {
+    type: 'bar',
+    data: {
+      labels: ['System / Portal', 'Underwriting', 'Claims', 'Training', 'Other'],
+      datasets: [{
+        label: 'Feedback Count',
+        data: [26, 22, 18, 9, 7],
+        backgroundColor: ['#2a5db0', '#6b2fa0', '#c53030', '#dd7c1a', '#94a3b8'],
+        borderRadius: 6,
+        barPercentage: 0.65
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#eef1f6' }, ticks: { stepSize: 5 } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Line chart
+  new Chart(document.getElementById('followupChart'), {
+    type: 'line',
+    data: {
+      labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+      datasets: [
+        {
+          label: 'Created',
+          data: [12, 15, 10, 18, 14, 20],
+          borderColor: '#2a5db0',
+          backgroundColor: 'rgba(42,93,176,0.06)',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 4,
+          pointBackgroundColor: '#2a5db0'
+        },
+        {
+          label: 'Completed',
+          data: [10, 12, 9, 15, 13, 16],
+          borderColor: '#22a66e',
+          backgroundColor: 'rgba(34,166,110,0.06)',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 4,
+          pointBackgroundColor: '#22a66e'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } }
+      },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#eef1f6' }, ticks: { stepSize: 5 } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ── Mobile swipe to complete (basic) ──
+let touchStartX = 0;
+document.addEventListener('touchstart', e => {
+  const item = e.target.closest('.action-item');
+  if (item) touchStartX = e.touches[0].clientX;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const item = e.target.closest('.action-item');
+  if (item) {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (diff > 80) {
+      item.style.transition = 'all 0.3s ease';
+      item.style.transform = 'translateX(-100%)';
+      item.style.opacity = '0';
+      setTimeout(() => {
+        item.remove();
+        showToast('Action marked complete');
+      }, 300);
+    }
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
