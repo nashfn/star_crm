@@ -716,6 +716,157 @@ body {
   }
 }
 
+/* ── Calendar ── */
+.cal-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+}
+.cal-month-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.cal-month-header h3 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--slate-950);
+}
+.cal-nav-btn {
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--slate-600);
+  transition: all 0.15s;
+}
+.cal-nav-btn:hover { border-color: var(--slate-400); color: var(--slate-900); }
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+.cal-day-header {
+  padding: 10px 4px;
+  text-align: center;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--slate-500);
+  background: var(--slate-50);
+  border-bottom: 1px solid var(--slate-200);
+}
+.cal-cell {
+  min-height: 90px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--slate-100);
+  border-right: 1px solid var(--slate-100);
+  cursor: pointer;
+  transition: background 0.12s;
+  position: relative;
+}
+.cal-cell:nth-child(7n) { border-right: none; }
+.cal-cell:hover { background: var(--slate-50); }
+.cal-cell.other-month { background: var(--slate-50); }
+.cal-cell.other-month .cal-cell-day { color: var(--slate-300); }
+.cal-cell.today { background: var(--gold-50); }
+.cal-cell.today .cal-cell-day {
+  background: var(--gold-500);
+  color: var(--white);
+  border-radius: 50%;
+  width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+}
+.cal-cell-day {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--slate-700);
+  margin-bottom: 4px;
+}
+.cal-event {
+  font-size: 0.68rem;
+  padding: 2px 5px;
+  border-radius: 3px;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.cal-event.visit { background: var(--gold-100); color: var(--gold-500); border-left: 2px solid var(--gold-500); }
+.cal-event.followup { background: #e8f0fe; color: #2a5db0; border-left: 2px solid #2a5db0; }
+.cal-event.training { background: var(--orange-100); color: var(--orange-500); border-left: 2px solid var(--orange-500); }
+.cal-event.overdue { background: var(--red-100); color: var(--red-600); border-left: 2px solid var(--red-500); }
+
+.cal-sidebar-section { margin-bottom: 24px; }
+.cal-sidebar-section h4 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--slate-500);
+  margin-bottom: 12px;
+}
+.cal-agenda-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cal-agenda-item:hover { border-color: var(--gold-400); box-shadow: var(--shadow-md); }
+.cal-agenda-time {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--slate-500);
+  white-space: nowrap;
+  min-width: 52px;
+}
+.cal-agenda-detail { flex: 1; }
+.cal-agenda-detail .cal-agenda-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--slate-900);
+}
+.cal-agenda-detail .cal-agenda-sub {
+  font-size: 0.78rem;
+  color: var(--slate-500);
+}
+.cal-legend {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  padding: 12px 0;
+}
+.cal-legend-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.75rem; color: var(--slate-600);
+}
+.cal-legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 2px;
+}
+
+@media (max-width: 1024px) {
+  .cal-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .cal-cell { min-height: 60px; padding: 4px; }
+  .cal-cell-day { font-size: 0.75rem; }
+  .cal-event { font-size: 0.6rem; padding: 1px 3px; }
+}
+
 @media (max-width: 480px) {
   html { font-size: 14px; }
   .dash-search input { padding: 12px 16px 12px 40px; }
@@ -805,6 +956,9 @@ body {
       </a>
       <a data-screen="agencies" onclick="showScreen('agencies')">
         <span class="nav-icon">&#9733;</span> Agencies
+      </a>
+      <a data-screen="calendar" onclick="showScreen('calendar')">
+        <span class="nav-icon">&#9707;</span> Calendar
       </a>
       <a data-screen="visit-form" onclick="showScreen('visit-form')">
         <span class="nav-icon">&#9998;</span> New Visit
@@ -1335,6 +1489,90 @@ body {
       </div>
     </div>
 
+    <!-- ════════ CALENDAR ════════ -->
+    <div class="screen" id="screen-calendar">
+      <div class="page-header">
+        <h2>Calendar</h2>
+        <p>Agency visits, follow-ups, and events</p>
+      </div>
+      <div class="page-body">
+        <div class="cal-layout">
+          <!-- Calendar grid -->
+          <div>
+            <div class="cal-month-header">
+              <button class="cal-nav-btn" onclick="changeMonth(-1)">&#8592;</button>
+              <h3 id="calMonthLabel">March 2026</h3>
+              <button class="cal-nav-btn" onclick="changeMonth(1)">&#8594;</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-legend">
+              <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--gold-400)"></div> Agency Visit</div>
+              <div class="cal-legend-item"><div class="cal-legend-dot" style="background:#2a5db0"></div> Follow-up</div>
+              <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--orange-500)"></div> Training</div>
+              <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--red-500)"></div> Overdue</div>
+            </div>
+          </div>
+
+          <!-- Sidebar: today's agenda + upcoming -->
+          <div>
+            <div class="cal-sidebar-section">
+              <h4 id="calAgendaLabel">Today &mdash; March 31</h4>
+              <div id="calAgendaItems">
+                <div class="cal-agenda-item" onclick="showAgency('midwest')">
+                  <div class="cal-agenda-time">10:00 AM</div>
+                  <div class="cal-agenda-detail">
+                    <div class="cal-agenda-title">Midwest Coverage Associates</div>
+                    <div class="cal-agenda-sub">Visit &middot; Dana Reeves &middot; Indianapolis, IN</div>
+                  </div>
+                </div>
+                <div class="cal-agenda-item">
+                  <div class="cal-agenda-time">2:30 PM</div>
+                  <div class="cal-agenda-detail">
+                    <div class="cal-agenda-title">Internal: Q1 Review Prep</div>
+                    <div class="cal-agenda-sub">Team meeting &middot; Conference Room B</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cal-sidebar-section">
+              <h4>Upcoming This Week</h4>
+              <div class="cal-agenda-item" onclick="showAgency('liberty')">
+                <div class="cal-agenda-time">Apr 1</div>
+                <div class="cal-agenda-detail">
+                  <div class="cal-agenda-title">Liberty Agency Partners</div>
+                  <div class="cal-agenda-sub">Portal training session &middot; Tom Chen</div>
+                </div>
+              </div>
+              <div class="cal-agenda-item">
+                <div class="cal-agenda-time">Apr 1</div>
+                <div class="cal-agenda-detail">
+                  <div class="cal-agenda-title">Email marketing materials</div>
+                  <div class="cal-agenda-sub">Follow-up &middot; Midwest Coverage</div>
+                </div>
+              </div>
+              <div class="cal-agenda-item" onclick="showAgency('westfield')">
+                <div class="cal-agenda-time">Apr 2</div>
+                <div class="cal-agenda-detail">
+                  <div class="cal-agenda-title">Buckeye Risk Advisors</div>
+                  <div class="cal-agenda-sub">Visit &middot; Mike Patel &middot; Cincinnati, OH</div>
+                </div>
+              </div>
+              <div class="cal-agenda-item">
+                <div class="cal-agenda-time">Apr 3</div>
+                <div class="cal-agenda-detail">
+                  <div class="cal-agenda-title">UW turnaround follow-up</div>
+                  <div class="cal-agenda-sub">Follow-up &middot; Buckeye Risk</div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn btn-gold" style="width:100%;" onclick="showScreen('visit-form')">+ Schedule New Visit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </main>
 </div>
 
@@ -1401,6 +1639,7 @@ function showScreen(screenId) {
   document.getElementById('sidebarOverlay').classList.remove('show');
   // Init charts if reports
   if (screenId === 'reports') initCharts();
+  if (screenId === 'calendar') renderCalendar();
   window.scrollTo(0, 0);
 }
 
@@ -1616,6 +1855,123 @@ document.addEventListener('touchend', e => {
     }
   }
 }, { passive: true });
+
+// ── Calendar ──
+const calEvents = [
+  // Past visits (from agency data)
+  { date: '2026-01-15', title: 'Westfield Insurance', type: 'visit', agency: 'westfield' },
+  { date: '2026-01-22', title: 'Liberty Agency', type: 'visit', agency: 'liberty' },
+  { date: '2026-01-30', title: 'Midwest Coverage', type: 'visit', agency: 'midwest' },
+  { date: '2026-02-10', title: 'Westfield Insurance', type: 'visit', agency: 'westfield' },
+  { date: '2026-02-14', title: 'Liberty Agency', type: 'visit', agency: 'liberty' },
+  { date: '2026-02-20', title: 'Midwest Coverage', type: 'visit', agency: 'midwest' },
+  { date: '2026-02-28', title: 'Westfield Insurance', type: 'visit', agency: 'westfield' },
+  { date: '2026-03-14', title: 'Midwest Coverage', type: 'visit', agency: 'midwest' },
+  { date: '2026-03-18', title: 'Liberty Agency', type: 'visit', agency: 'liberty' },
+  { date: '2026-03-20', title: 'Westfield Insurance', type: 'visit', agency: 'westfield' },
+  // Overdue follow-ups
+  { date: '2026-03-24', title: 'Send revised quote', type: 'overdue', agency: 'westfield' },
+  { date: '2026-03-25', title: 'Escalate claims', type: 'overdue', agency: null },
+  // Upcoming
+  { date: '2026-03-27', title: 'Westfield visit', type: 'visit', agency: 'westfield' },
+  { date: '2026-03-28', title: 'Liberty Agency visit', type: 'visit', agency: 'liberty' },
+  { date: '2026-03-28', title: 'Portal training', type: 'training', agency: 'liberty' },
+  { date: '2026-03-30', title: 'UW follow-up', type: 'followup', agency: null },
+  { date: '2026-03-31', title: 'Midwest Coverage visit', type: 'visit', agency: 'midwest' },
+  { date: '2026-03-31', title: 'Q1 Review Prep', type: 'followup', agency: null },
+  { date: '2026-04-01', title: 'Liberty training', type: 'training', agency: 'liberty' },
+  { date: '2026-04-01', title: 'Email materials', type: 'followup', agency: 'midwest' },
+  { date: '2026-04-02', title: 'Buckeye Risk visit', type: 'visit', agency: null },
+  { date: '2026-04-03', title: 'UW turnaround follow-up', type: 'followup', agency: null },
+  { date: '2026-04-07', title: 'Lakeshore Agency visit', type: 'visit', agency: null },
+  { date: '2026-04-10', title: 'Quarterly report due', type: 'followup', agency: null },
+  { date: '2026-04-14', title: 'Westfield check-in', type: 'visit', agency: 'westfield' },
+  { date: '2026-04-18', title: 'Regional team sync', type: 'followup', agency: null },
+];
+
+let calCurrentMonth = 2; // March (0-indexed)
+let calCurrentYear = 2026;
+const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function changeMonth(delta) {
+  calCurrentMonth += delta;
+  if (calCurrentMonth > 11) { calCurrentMonth = 0; calCurrentYear++; }
+  if (calCurrentMonth < 0) { calCurrentMonth = 11; calCurrentYear--; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('calGrid');
+  const label = document.getElementById('calMonthLabel');
+  label.textContent = monthNames[calCurrentMonth] + ' ' + calCurrentYear;
+
+  const firstDay = new Date(calCurrentYear, calCurrentMonth, 1).getDay();
+  const daysInMonth = new Date(calCurrentYear, calCurrentMonth + 1, 0).getDate();
+  const daysInPrev = new Date(calCurrentYear, calCurrentMonth, 0).getDate();
+  const today = new Date();
+  const todayStr = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+
+  let html = '';
+  const dayLabels = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  dayLabels.forEach(d => { html += '<div class="cal-day-header">' + d + '</div>'; });
+
+  // Previous month filler
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const day = daysInPrev - i;
+    html += '<div class="cal-cell other-month"><div class="cal-cell-day">' + day + '</div></div>';
+  }
+
+  // Current month days
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = calCurrentYear + '-' + String(calCurrentMonth+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    const isToday = dateStr === todayStr;
+    const dayEvents = calEvents.filter(e => e.date === dateStr);
+
+    html += '<div class="cal-cell' + (isToday ? ' today' : '') + '" onclick="selectCalDay(\'' + dateStr + '\')">';
+    html += '<div class="cal-cell-day">' + d + '</div>';
+    dayEvents.forEach(ev => {
+      html += '<div class="cal-event ' + ev.type + '" onclick="event.stopPropagation();' + (ev.agency ? 'showAgency(\'' + ev.agency + '\')' : '') + '">' + ev.title + '</div>';
+    });
+    html += '</div>';
+  }
+
+  // Next month filler
+  const totalCells = firstDay + daysInMonth;
+  const remainder = totalCells % 7;
+  if (remainder > 0) {
+    for (let i = 1; i <= 7 - remainder; i++) {
+      html += '<div class="cal-cell other-month"><div class="cal-cell-day">' + i + '</div></div>';
+    }
+  }
+
+  grid.innerHTML = html;
+}
+
+function selectCalDay(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  const dayEvents = calEvents.filter(e => e.date === dateStr);
+  const label = document.getElementById('calAgendaLabel');
+  const container = document.getElementById('calAgendaItems');
+
+  const opts = { weekday: 'long', month: 'long', day: 'numeric' };
+  label.textContent = d.toLocaleDateString('en-US', opts);
+
+  if (dayEvents.length === 0) {
+    container.innerHTML = '<p style="color:var(--slate-400); font-size:0.86rem; padding:12px 0;">No events scheduled</p>';
+    return;
+  }
+
+  const times = ['9:00 AM','10:00 AM','11:30 AM','1:00 PM','2:30 PM','3:00 PM'];
+  container.innerHTML = dayEvents.map((ev, i) => {
+    const clickAttr = ev.agency ? ' onclick="showAgency(\'' + ev.agency + '\')"' : '';
+    return '<div class="cal-agenda-item"' + clickAttr + '>' +
+      '<div class="cal-agenda-time">' + times[i % times.length] + '</div>' +
+      '<div class="cal-agenda-detail">' +
+        '<div class="cal-agenda-title">' + ev.title + '</div>' +
+        '<div class="cal-agenda-sub">' + ev.type.charAt(0).toUpperCase() + ev.type.slice(1) + '</div>' +
+      '</div></div>';
+  }).join('');
+}
 </script>
 </body>
 </html>
